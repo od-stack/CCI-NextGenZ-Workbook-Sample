@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Next GenerationZ · Digital Workbook</title>
+<style>
+  :root{
+    --mct:#6D001F;--mct-soft:#A7002F;--cci:#E4202D;
+    --ink:#2B2B2B;--soft:#56565A;--faint:#8C8C8E;
+    --bg:#F6F5F3;--surface:#FFFFFF;--border:#E4E2DD;--border-soft:#EFEEEA;
+    --tint:#F6EEF0;--good:#235033;--good-tint:#EDF2EE;
+    --sans:Calibri,'Segoe UI',system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:620px;margin:0 auto;padding:0 18px 80px;}
+
+  header{background:var(--surface);border-bottom:1px solid var(--border);}
+  .head-inner{max-width:620px;margin:0 auto;padding:20px 18px 0;}
+  .brandline{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);}
+  .brandline .m{color:var(--mct);font-weight:700;}
+  .brandline .c{color:var(--cci);font-weight:700;}
+  h1{font-size:22px;font-weight:700;margin:12px 0 3px;}
+  .who{font-size:13px;color:var(--faint);margin:0 0 16px;}
+
+  .modnav{display:flex;gap:6px;overflow-x:auto;padding-bottom:14px;-webkit-overflow-scrolling:touch;}
+  .mod{
+    min-width:42px;height:42px;border-radius:9px;border:1.5px solid var(--border);
+    background:#FCFCFB;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:14px;font-weight:700;color:var(--soft);cursor:pointer;flex-shrink:0;
+  }
+  .mod small{font-size:8.5px;font-weight:600;letter-spacing:.04em;color:var(--faint);text-transform:uppercase;}
+  .mod.done{border-color:var(--good);color:var(--good);background:var(--good-tint);}
+  .mod.active{background:var(--mct);border-color:var(--mct);color:#fff;}
+  .mod.active small{color:rgba(255,255,255,.75);}
+  .mod.locked{opacity:.4;cursor:default;}
+
+  .session-head{margin:26px 0 6px;}
+  .eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mct-soft);font-weight:700;margin:0 0 5px;}
+  h2{font-size:24px;margin:0 0 6px;font-weight:700;letter-spacing:-.01em;}
+  .session-meta{font-size:13px;color:var(--faint);margin:0 0 22px;}
+  .session-meta span{color:var(--soft);}
+
+  .block{background:var(--surface);border:1px solid var(--border-soft);border-radius:11px;padding:19px;margin-bottom:13px;}
+  .block.open{border-left:3px solid var(--mct);}
+  .block.close{border-left:3px solid var(--good);}
+  .block-tag{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:11px;}
+  .block-tag .t{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--mct);}
+  .block.close .block-tag .t{color:var(--good);}
+  .block-tag .mins{font-size:11.5px;color:var(--faint);font-weight:600;}
+  .q{font-size:15.5px;color:var(--ink);line-height:1.5;margin:0 0 6px;font-weight:600;}
+  .hint{font-size:12.5px;color:var(--faint);margin:0 0 12px;line-height:1.45;}
+  textarea{
+    width:100%;font-family:var(--sans);font-size:15px;color:var(--ink);
+    background:#FCFCFB;border:1px solid var(--border);border-radius:8px;
+    padding:11px 13px;resize:vertical;min-height:72px;line-height:1.5;
+  }
+  textarea:focus{outline:none;border-color:var(--mct-soft);box-shadow:0 0 0 3px var(--tint);}
+  .sub-q{margin-top:15px;}
+
+  .commit-row{display:grid;grid-template-columns:1fr 150px;gap:11px;}
+  input[type=date],input[type=text]{
+    width:100%;font-family:var(--sans);font-size:15px;color:var(--ink);
+    background:#FCFCFB;border:1px solid var(--border);border-radius:8px;padding:11px 13px;
+  }
+  input:focus{outline:none;border-color:var(--mct-soft);box-shadow:0 0 0 3px var(--tint);}
+  label.lbl{display:block;font-size:11.5px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.03em;margin-bottom:5px;}
+
+  .idp{background:var(--good-tint);border:1px dashed var(--good);border-radius:9px;padding:14px 16px;margin-top:14px;}
+  .idp .t{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--good);margin-bottom:7px;}
+  .idp p{font-size:13px;color:var(--soft);margin:0 0 9px;}
+  .idp-fields{display:grid;gap:8px;}
+  .idp-field{display:flex;gap:9px;font-size:13.5px;align-items:baseline;}
+  .idp-field b{color:var(--ink);font-weight:700;min-width:104px;font-size:12px;text-transform:uppercase;letter-spacing:.02em;}
+  .idp-field span{color:var(--soft);font-style:italic;}
+
+  .mgr{background:var(--surface);border:1px solid var(--border-soft);border-left:3px solid var(--cci);border-radius:11px;padding:19px;margin-bottom:13px;}
+  .mgr .block-tag .t{color:var(--cci);}
+  .mgr ol{margin:0;padding-left:19px;font-size:14.5px;color:var(--soft);}
+  .mgr ol li{margin-bottom:6px;}
+
+  .save{
+    position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 22%);
+    padding:22px 0 14px;text-align:center;margin-top:8px;
+  }
+  .btn{
+    font-family:var(--sans);font-size:15px;font-weight:700;background:var(--mct);color:#fff;
+    border:none;border-radius:9px;padding:14px 32px;cursor:pointer;width:100%;max-width:300px;
+  }
+  .btn:hover{background:var(--mct-soft);}
+  .saved{font-size:12.5px;color:var(--good);margin-top:9px;min-height:17px;font-weight:600;}
+
+  .samplenote{
+    margin-top:34px;padding-top:18px;border-top:1px solid var(--border);
+    font-size:12.5px;color:var(--faint);line-height:1.5;
+  }
+  .samplenote strong{color:var(--soft);}
+
+  @media(max-width:520px){
+    h2{font-size:21px;}
+    .commit-row{grid-template-columns:1fr;}
+    .idp-field{flex-direction:column;gap:2px;}
+    .idp-field b{min-width:0;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="brandline">
+      <span class="m">MCT Türkiye</span>
+      <span class="c">CCI · Next GenerationZ</span>
+    </div>
+    <h1>Digital Workbook</h1>
+    <p class="who">Sample Participant · Group B</p>
+    <div class="modnav">
+      <div class="mod done">1<small>done</small></div>
+      <div class="mod done">2<small>done</small></div>
+      <div class="mod active">3<small>now</small></div>
+      <div class="mod locked">4<small>soon</small></div>
+      <div class="mod locked">5<small></small></div>
+      <div class="mod locked">6<small></small></div>
+      <div class="mod locked">7<small></small></div>
+      <div class="mod locked">8<small></small></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="session-head">
+    <p class="eyebrow">Module 3 · Influence and trust</p>
+    <h2>The Power of Influence</h2>
+    <p class="session-meta">18 December 2026 · 180 minutes · with <span>Ateş Diyaroğlu</span></p>
+  </div>
+
+  <!-- BEFORE -->
+  <div class="block open">
+    <div class="block-tag"><span class="t">Before the session</span><span class="mins">5 minutes</span></div>
+    <p class="q">Think of one person whose support you need in the next month but do not have yet.</p>
+    <p class="hint">Do not name them if you would rather not — a role is enough. Write what you think they need from you that they have not been given.</p>
+    <textarea placeholder="Who they are, and what they need from you…"></textarea>
+    <div class="sub-q">
+      <p class="q">What have you tried so far?</p>
+      <textarea placeholder="One or two lines is enough…"></textarea>
+    </div>
+  </div>
+
+  <!-- AFTER -->
+  <div class="block">
+    <div class="block-tag"><span class="t">After the session</span><span class="mins">10 minutes</span></div>
+    <p class="q">Looking at the person you wrote about before the session — what do you now think they actually need?</p>
+    <p class="hint">If it is the same as what you wrote, say so. That is a finding too.</p>
+    <textarea placeholder="Your answer…"></textarea>
+    <div class="sub-q">
+      <p class="q">In your breakout group today, what did someone else do that you would not have thought of?</p>
+      <textarea placeholder="Your answer…"></textarea>
+    </div>
+  </div>
+
+  <!-- COMMITMENT -->
+  <div class="block close">
+    <div class="block-tag"><span class="t">Your commitment</span><span class="mins">carries to Module 4</span></div>
+    <p class="q">One thing you will do before the next session.</p>
+    <p class="hint">Make it small enough to finish and specific enough to tell someone about. Module 4 opens with what came of it.</p>
+    <textarea placeholder="I will…"></textarea>
+    <div class="sub-q commit-row">
+      <div>
+        <label class="lbl">Who will notice</label>
+        <input type="text" placeholder="A person, a team, a meeting">
+      </div>
+      <div>
+        <label class="lbl">By when</label>
+        <input type="date">
+      </div>
+    </div>
+
+    <div class="idp">
+      <div class="t">Carry this into your IDP</div>
+      <p>Copy the line below into your development plan. This is the third of eight entries the program adds.</p>
+      <div class="idp-fields">
+        <div class="idp-field"><b>Capability</b><span>Influence and trust</span></div>
+        <div class="idp-field"><b>Behavior</b><span>Reads what a stakeholder needs and builds agreement without authority</span></div>
+        <div class="idp-field"><b>Action</b><span>— your commitment above —</span></div>
+        <div class="idp-field"><b>Target date</b><span>— your date above —</span></div>
+        <div class="idp-field"><b>Support needed</b><span>— what you will ask your manager for —</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANAGER -->
+  <div class="mgr">
+    <div class="block-tag"><span class="t">Your check-in with your manager</span><span class="mins">15 minutes</span></div>
+    <p class="hint" style="margin-bottom:10px">You start this conversation. Three questions, after this module:</p>
+    <ol>
+      <li>Here is what I tried since we last spoke — what did you see from where you sit?</li>
+      <li>This is what is getting in the way. Does it look the same to you?</li>
+      <li>What support would make the next one easier?</li>
+    </ol>
+  </div>
+
+  <div class="save">
+    <button class="btn" id="saveBtn">Save</button>
+    <div class="saved" id="savedNote"></div>
+  </div>
+
+  <p class="samplenote">
+    <strong>This is a sample page.</strong> In the program the workbook sits behind a single link that opens on a phone; each module unlocks as it is delivered, and answers stay with the participant. The IDP block above uses placeholder field names — these will be replaced with CCI's own IDP fields once the template is shared.
+  </p>
+
+</div>
+
+<script>
+document.getElementById('saveBtn').addEventListener('click', ()=>{
+  const n = document.getElementById('savedNote');
+  const t = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  n.textContent = 'Saved · ' + t + ' — sample page, nothing is sent anywhere.';
+});
+document.querySelectorAll('textarea').forEach(ta=>{
+  ta.addEventListener('input', ()=>{
+    ta.style.height='auto';
+    ta.style.height=Math.max(72, ta.scrollHeight)+'px';
+  });
+});
+</script>
+
+</body>
+</html>
